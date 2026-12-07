@@ -1,0 +1,7 @@
+# build outputs (regenerate with: python tools/build_all.py)
+site/
+dist/
+# local tooling
+tools/.venv/
+__pycache__/
+*.pyc
