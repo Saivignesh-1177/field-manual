@@ -95,8 +95,8 @@ html { scroll-padding-top: calc(var(--top-h) + 16px); -webkit-text-size-adjust: 
 body {
   margin: 0; background: var(--paper); color: var(--ink);
   font: 400 17px/1.55 var(--sans);
-  text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased;
-  font-feature-settings: "kern" 1, "tnum" 1;
+  -webkit-font-smoothing: antialiased;
+  font-kerning: normal;
 }
 a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--hair); }
 a:hover { text-decoration-color: var(--ink); text-decoration-thickness: 2px; }
@@ -145,7 +145,7 @@ kbd { font: 500 .72rem var(--mono); border: 1px solid var(--hair); padding: 1px 
   border: 1px solid var(--hair); border-right: 0; box-shadow: inset -6px 0 0 var(--z);
   transition: width .12s ease;
 }
-.thumbs .tab span { writing-mode: vertical-rl; font: 700 12px/1.02 var(--display); text-transform: uppercase; letter-spacing: .04em; text-align: center; max-height: 100%; padding-right: 6px; color: var(--ink-2); }
+.thumbs .tab span { writing-mode: vertical-rl; font: 700 12px/1.02 var(--display); text-transform: uppercase; letter-spacing: .04em; text-align: center; white-space: nowrap; padding-right: 6px; color: var(--ink-2); }
 .thumbs .tab.filled span { color: var(--zt); }
 .thumbs .tab.contrib { box-shadow: inset -12px 0 0 var(--z); }
 .thumbs .tab.filled { width: 38px; background: var(--z); color: var(--zt); border-color: var(--z); box-shadow: var(--tab-glow); }
@@ -741,3 +741,8 @@ code, pre, kbd, .out-md, .code pre { font-variant-ligatures: none; font-feature-
 .raci-wrap, .table-wrap, .zgrid-wrap, .code, .out-md { position: relative; }
 article, .zpanel { overflow-wrap: break-word; }
 .qrc-body .code pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* small condensed capitals: tracking rounds unevenly at small sizes, so set them solid */
+.zgrid thead th, .zgrid tbody th, .thumbs .tab span, .zchip, .fchip, .flag, .side-lbl, .fld > span, .field > label, .field > .lbl,
+.zlegend, .dctl dt, .dctl dd, .ds-in, .crumbs, .code-head, .copy-btn, .chap .cc, .count, .kv dt, .issue dt, .zrow .zl, .pl-no,
+.dl-list .ext, .phase li .k, .phase .dates, .search-res li a .r, .zpanel .zcode, .btn.small, kbd, th, .side-list .n, .toc .n { letter-spacing: 0; }
+.zgrid thead th, .zgrid tbody th, .thumbs .tab span, .zchip, .fchip, .flag, .ds-in, .dctl, .crumbs, .code-head, .side-lbl, .zlegend, .pl-no { text-rendering: geometricPrecision; }

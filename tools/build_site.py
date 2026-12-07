@@ -194,6 +194,7 @@ NAV = [("roles/index.html", "Chapters"), ("map.html", "Zone index"), ("tools/ind
 FONT_PRELOAD: list[str] = []  # preload with crossorigin fails on file://, so fonts load from the stylesheet only
 
 ZONES_CACHE: list[str] = []
+TAB_LABEL = {"Detection & Response": "Det & Resp"}  # thumb tabs are narrow; full name stays in title and aria-label
 
 
 def zone_names() -> list[str]:
@@ -215,7 +216,8 @@ def thumbs_html(r: str, owned: list[str] | None, local: bool, contrib: list[str]
         state = "filled" if on else ("contrib" if contrib and z in contrib else "")
         href = f"#zone-{s}" if local else f"{r}map.html#zone-{s}"
         note = "" if owned is None else (": owned by this role" if on else (": this role contributes" if state == "contrib" else ""))
-        tabs += f'<a class="tab z-{s} {state}" href="{href}" aria-label="Zone {esc(z)}{note}"><span>{esc(z)}</span></a>'
+        short = TAB_LABEL.get(z, z)
+        tabs += f'<a class="tab z-{s} {state}" href="{href}" title="{esc(z)}" aria-label="Zone {esc(z)}{note}"><span aria-hidden="true">{esc(short)}</span></a>'
     return f'<nav class="thumbs" aria-label="Zone tabs">{tabs}</nav>'
 
 
