@@ -30,58 +30,94 @@ ONE_PAGE_MIN = 6.5
 SIZES = [8.0, 7.5, 7.0, 6.75, 6.5, 6.25, 6.0, 5.75, 5.5]
 PAPERS = {"a4": ("A4", ""), "letter": ("Letter", "-letter")}
 
+FONT_DIR = Path(__file__).resolve().parent / "site_assets" / "fonts"
+
+
+def font_faces() -> str:
+    """Embed the manual's fonts as data URLs: set_content pages cannot load file:// fonts."""
+    import base64
+    out = []
+    for fam, file, wt, st in (("Barlow Condensed", "barlowcondensed-600", 600, "normal"), ("Barlow Condensed", "barlowcondensed-700", 700, "normal"),
+                              ("Barlow", "barlow-400", 400, "normal"), ("Barlow", "barlow-400i", 400, "italic"), ("Barlow", "barlow-600", 600, "normal"),
+                              ("Barlow", "barlow-700", 700, "normal"), ("IBM Plex Mono", "ibmplexmono-400", 400, "normal"), ("IBM Plex Mono", "ibmplexmono-600", 600, "normal")):
+        f = FONT_DIR / f"{file}.woff2"
+        if f.exists():
+            data = base64.b64encode(f.read_bytes()).decode()
+            out.append(f'@font-face {{ font-family: "{fam}"; font-weight: {wt}; font-style: {st}; src: url(data:font/woff2;base64,{data}) format("woff2"); }}')
+    return "\n".join(out)
+
+
+FONTS_CSS = ""
+ZONE_COLOURS = dict(zip(["Identity", "Network", "Data", "Workload", "Detection & Response", "Governance", "Delivery", "AI Systems"],
+                        [("#5b2c8f", "#fff"), ("#0066b3", "#fff"), ("#f2c200", "#111"), ("#2d7d32", "#fff"),
+                         ("#d22630", "#fff"), ("#161616", "#fff"), ("#ec6a12", "#111"), ("#00a0c6", "#111")]))
+
 CSS = """
 @page { margin: 9mm 8mm 11mm 8mm; }
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { margin: 0; font: %(fs).2fpt/1.28 "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #0c1628; }
-.band { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.2pt solid #0b1f3a; padding: 0 0 3pt; margin: 0 0 5pt; }
-.band h1 { font: 700 %(h1).1fpt/1.05 Georgia, "Iowan Old Style", Cambria, serif; margin: 0; color: #0b1f3a; }
-.band .k { font: 700 %(small).2fpt/1 Consolas, monospace; letter-spacing: .18em; color: #c2541b; text-transform: uppercase; margin-bottom: 2pt; }
-.band .meta { font: %(small).2fpt/1.3 Consolas, monospace; color: #5a6b85; text-align: right; }
-.band .bar { height: 2pt; width: 60pt; background: linear-gradient(90deg, #1faf73, #2f6fe0); margin-top: 3pt; margin-left: auto; }
-.cols { column-count: 3; column-gap: 9pt; column-rule: .4pt solid #d5dce8; }
+body { margin: 0; font: %(fs).2fpt/1.27 "Barlow", "Segoe UI", Arial, sans-serif; color: #111; }
+.band { display: flex; align-items: stretch; border: 1.6pt solid #111; border-radius: 5pt; overflow: hidden; margin: 0 0 5pt; }
+.band .no { background: #111; color: #fff; font: 700 %(h2).1fpt/1 "Barlow Condensed", "Arial Narrow", sans-serif; padding: 3pt 6pt; display: flex; flex-direction: column; justify-content: center; text-transform: uppercase; letter-spacing: .04em; }
+.band .no small { display: block; font-weight: 600; font-size: .8em; opacity: .75; margin-top: 1.5pt; }
+.band .t { flex: 1; padding: 2.5pt 7pt 3pt; }
+.band h1 { font: 700 %(h1).1fpt/1 "Barlow Condensed", "Arial Narrow", sans-serif; margin: 0; text-transform: uppercase; letter-spacing: .005em; }
+.band .sub { font: 600 %(small).2fpt/1.2 "Barlow Condensed", "Arial Narrow", sans-serif; text-transform: uppercase; letter-spacing: .05em; color: #444; margin-top: 1.5pt; }
+.band .z { display: flex; flex-direction: column; justify-content: center; gap: 1pt; padding: 2pt 4pt; border-left: .6pt solid #111; }
+.zchip { font: 700 %(small).2fpt/1 "Barlow Condensed", "Arial Narrow", sans-serif; text-transform: uppercase; letter-spacing: .04em; padding: 1.3pt 3pt 1pt; text-align: center; }
+.band .meta { font: 600 %(small).2fpt/1.35 "Barlow Condensed", "Arial Narrow", sans-serif; color: #333; text-align: right; padding: 2.5pt 7pt; display: flex; flex-direction: column; justify-content: center; border-left: .6pt solid #111; letter-spacing: .03em; }
+.cols { column-count: 3; column-gap: 9pt; column-rule: .5pt solid #bbb; }
 p { margin: 0 0 2.5pt; }
-h2 { font: 700 %(h2).2fpt/1.15 "Segoe UI", Arial, sans-serif; color: #fff; background: #0b1f3a; margin: 4pt 0 2.5pt; padding: 1.6pt 4pt; border-radius: 2pt; break-after: avoid; }
-h3 { font-weight: 700; font-size: %(h3).2fpt; color: #0b1f3a; margin: 3.5pt 0 1.5pt; border-bottom: .5pt solid #1faf73; break-after: avoid; }
+h2 { font: 700 %(h2).2fpt/1.15 "Barlow Condensed", "Arial Narrow", sans-serif; text-transform: uppercase; letter-spacing: .03em; color: #fff; background: #111; margin: 4pt 0 2.5pt; padding: 1.6pt 4pt 1.2pt; break-after: avoid; }
+h3 { font: 700 %(h3).2fpt/1.2 "Barlow", Arial, sans-serif; color: #111; margin: 3.5pt 0 1.5pt; border-bottom: .6pt solid #111; break-after: avoid; }
 h4 { font-weight: 700; margin: 3pt 0 1pt; break-after: avoid; }
 ul, ol { margin: 0 0 3pt; padding-left: 9pt; }
 li { margin: 0 0 1pt; }
-a { color: #1f5fd1; text-decoration: none; }
-code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .94em; background: #eef2f8; padding: 0 1.5pt; border-radius: 1.5pt; overflow-wrap: anywhere; }
-.code { margin: 1.5pt 0 3.5pt; border-left: 1.6pt solid #2f6fe0; background: #f3f6fb; }
+a { color: #111; text-decoration: none; }
+code { font-family: "IBM Plex Mono", Consolas, monospace; font-size: .9em; background: #f1f0ec; padding: 0 1.2pt; overflow-wrap: anywhere; }
+.code { margin: 1.5pt 0 3.5pt; border-left: 1.6pt solid #111; background: #f4f3ef; }
 .code-head { display: none; }
-.code pre { margin: 0; padding: 2pt 3pt; font: %(code).2fpt/1.22 Consolas, "Cascadia Mono", monospace; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; color: #0c1628; }
+.code pre { margin: 0; padding: 2pt 3pt; font: %(code).2fpt/1.22 "IBM Plex Mono", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; color: #111; }
 .code pre span { color: inherit !important; font-style: normal !important; }
-.code .c, .code .c1, .code .ch, .code .cm { color: #5a6b85 !important; }
-.table-wrap { margin: 1.5pt 0 3.5pt; }
+.code .c, .code .c1, .code .ch, .code .cm { color: #5a5a5a !important; }
+.table-wrap { margin: 1.5pt 0 3.5pt; border-top: .9pt solid #111; border-bottom: .6pt solid #111; }
 table { border-collapse: collapse; width: 100%%; table-layout: fixed; font-size: .95em; }
-th, td { border: .4pt solid #c9d3e3; padding: 1pt 2pt; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: break-word; }
-th { background: #e4ecf8; color: #0b1f3a; }
-blockquote { margin: 2pt 0; padding: 1pt 4pt; border-left: 1.6pt solid #1faf73; color: #3a4a63; font-style: italic; }
-hr { border: 0; border-top: .4pt dashed #c9d3e3; margin: 3pt 0; }
+th, td { border-bottom: .4pt solid #bbb; padding: 1pt 2pt; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: break-word; }
+th + th, td + td { border-left: .4pt solid #ddd; }
+th { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; border-bottom: .6pt solid #111; }
+blockquote { margin: 2pt 0; padding: 1pt 4pt; border-left: 1.6pt solid #111; color: #333; font-style: italic; }
+hr { border: 0; border-top: .5pt solid #111; margin: 3pt 0; }
 .header-anchor { display: none; }
 input[type=checkbox] { width: 6pt; height: 6pt; margin: 0 2pt 0 0; }
 .task-list-item { list-style: none; margin-left: -8pt; }
+.haz { font-family: "Segoe UI Emoji", sans-serif; }
 """
 
-FOOTER = ('<div style="font: 6.5pt Consolas, monospace; color: #5a6b85; width: 100%%; padding: 0 8mm; display: flex; justify-content: space-between;">'
-          '<span>Security Field Manual / %s cheat sheet / v%s</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>')
+FOOTER = ('<div style="font: 600 6.5pt \'Arial Narrow\', Arial, sans-serif; letter-spacing: .03em; color: #333; width: 100%%; padding: 0 8mm; display: flex; justify-content: space-between; text-transform: uppercase;">'
+          '<span>%s</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>')
 
 
 def sheet_html(slug: str, fs: float) -> tuple[str, str]:
+    global FONTS_CSS
+    if not FONTS_CSS:
+        FONTS_CSS = font_faces()
     path = ROOT / "roles" / slug / "cheatsheet.md"
     meta, body = fm.load(path)
     title = fm.short_role_title(slug)
     body = re.sub(r"^#\s+.+\n", "", body, count=1)
     html = bs.render_md(body, f"roles/{slug}/cheatsheet.md", f"roles/{slug}/cheatsheet.html")
     html = re.sub(r'<a href="(?!http)[^"]*"[^>]*>(.*?)</a>', r"\1", html, flags=re.S)  # local links make no sense on paper
-    css = CSS % {"fs": fs, "h1": fs * 2.4, "h2": fs * 1.12, "h3": fs * 1.02, "small": max(5.2, fs * 0.82), "code": fs * 0.9}
+    css = CSS % {"fs": fs, "h1": fs * 2.5, "h2": fs * 1.12, "h3": fs * 1.02, "small": max(5.2, fs * 0.84), "code": fs * 0.88}
     ver = meta.get("version", "1.0")
     reviewed = meta.get("last_reviewed", meta.get("review_date", ""))
-    doc = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{fm.esc(title)} cheat sheet</title><style>{css}</style></head>
-<body><div class="band"><div><div class="k">Security Field Manual / Cheat sheet</div><h1>{fm.esc(title)}</h1></div>
-<div class="meta">v{fm.esc(ver)}{' / reviewed ' + fm.esc(reviewed) if reviewed and '<' not in reviewed else ''}<br>Full manual: field-manual site, roles/{fm.esc(slug)}<div class="bar"></div></div></div>
+    ch = fm.role_slugs().index(slug) + 1
+    zones = fm.parse_zones()
+    owned = [z for z, c in zones["matrix"].get(slug, {}).items() if c == "O"]
+    chips = "".join(f'<span class="zchip" style="background:{ZONE_COLOURS.get(z, ("#111", "#fff"))[0]};color:{ZONE_COLOURS.get(z, ("#111", "#fff"))[1]}">{fm.esc(z)}</span>' for z in owned)
+    zcol = f'<div class="z">{chips}</div>' if chips else ""
+    doc = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{fm.esc(title)} quick reference card</title><style>{FONTS_CSS}{css}</style></head>
+<body><div class="band"><div class="no">SFM {ch}.2<small>QRC</small></div><div class="t"><h1>{fm.esc(title)}</h1><div class="sub">Security Field Manual &middot; Quick reference card &middot; Chapter {ch}</div></div>
+{zcol}<div class="meta">Rev {fm.esc(ver)}{'<br>' + fm.esc(reviewed) if reviewed and '<' not in reviewed else ''}<br>Read-only unless marked</div></div>
 <div class="cols">{html}</div></body></html>"""
     return doc, title
 
@@ -112,7 +148,7 @@ def main() -> int:
                     html, title = sheet_html(slug, fs)
                     page.set_content(html, wait_until="load")
                     pdf = page.pdf(format=fmt, print_background=True, display_header_footer=True,
-                                   header_template="<span></span>", footer_template=FOOTER % (fm.esc(title), "1.0"),
+                                   header_template="<span></span>", footer_template=FOOTER % (f"SFM {fm.role_slugs().index(slug) + 1}.2 &middot; {fm.esc(title)} &middot; Quick reference card &middot; Rev 1.0",),
                                    margin={"top": "9mm", "bottom": "11mm", "left": "8mm", "right": "8mm"})
                     n = count_pages(pdf)
                     tried[fs] = (n, pdf)

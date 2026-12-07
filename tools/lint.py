@@ -28,7 +28,7 @@ def targets(sources_only: bool) -> list[tuple[Path, bool]]:
         out.append((ROOT / "STYLE.md", False))
     if sources_only:
         return out
-    out += [(p, True) for p in sorted((ROOT / "tools" / "site_assets").glob("*"))]
+    out += [(p, True) for p in sorted((ROOT / "tools" / "site_assets").glob("*")) if p.is_file() and p.suffix in (".css", ".js")]
     if fm.SITE_DIR.exists():
         for p in sorted(fm.SITE_DIR.rglob("*.html")):
             out.append((p, p.name != "style.html"))

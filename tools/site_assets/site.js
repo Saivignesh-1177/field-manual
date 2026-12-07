@@ -26,6 +26,8 @@
       doc.setAttribute("data-theme", next);
       try { localStorage.setItem("fm-theme", next); } catch (e) {}
       themeBtn.setAttribute("aria-label", next === "light" ? "Switch to dark theme" : "Switch to light theme");
+      var mc = document.querySelector('meta[name="theme-color"]');
+      if (mc) mc.setAttribute("content", next === "light" ? "#ffffff" : "#0d0d0c");
     });
   }
 
@@ -182,22 +184,26 @@
     var grid = $(".zgrid", root), panel = $(".zpanel", root);
     var codeName = {};
     D.legend.forEach(function (l) { codeName[l.code || "-"] = l.meaning; });
-    function badge(code) { return code ? '<span class="zb ' + esc(code) + '">' + esc(code) + "</span>" : '<span class="zb none" aria-hidden="true"></span>'; }
-    var h = '<thead><tr><th scope="col">Role</th>';
+    function zc(z) { return "z-" + z.slug; }
+    function codeLabel(code) { return code ? (codeName[code] || code).split(":")[0] : "No regular duty"; }
+    function swatch(code) { return '<i class="sw ' + (code ? esc(code) : "none") + '" aria-hidden="true"></i>'; }
+    function chip(z) { return '<span class="zchip ' + zc(z) + '">' + esc(z.name) + "</span>"; }
+    var h = '<colgroup><col class="rh">' + D.zones.map(function () { return "<col>"; }).join("") + '</colgroup><thead><tr><th scope="col">Chapter / role</th>';
     D.zones.forEach(function (z, zi) {
-      h += '<th scope="col"><button type="button" data-zone="' + zi + '" aria-pressed="false">' + esc(z.name) + "</button></th>";
+      h += '<th scope="col" class="' + zc(z) + '"><button type="button" data-zone="' + zi + '" aria-pressed="false"><span class="zn">' + esc(z.name) + '</span><span class="zt" aria-hidden="true"></span></button></th>';
     });
     h += "</tr></thead><tbody>";
     D.roles.forEach(function (r, ri) {
-      h += '<tr data-r="' + ri + '"><th scope="row"><a href="' + ROOT + r.url + '">' + esc(r.short) + "</a></th>";
+      h += '<tr data-r="' + ri + '"><th scope="row"><a href="' + ROOT + r.url + '"><span class="chno">' + (ri + 1) + '</span><span class="rn">' + esc(r.short) + "</span></a></th>";
       D.zones.forEach(function (z, zi) {
         var code = (D.codes[r.slug] || {})[z.name] || "";
-        var label = r.short + " in " + z.name + ": " + (code ? (codeName[code] || code).split(":")[0] : "no regular duty");
-        h += '<td data-z="' + zi + '"><button type="button" class="zcell" data-r="' + ri + '" data-z="' + zi + '" aria-pressed="false" aria-label="' + esc(label) + '">' + badge(code) + "</button></td>";
+        var label = r.short + " in " + z.name + ": " + codeLabel(code);
+        h += '<td data-z="' + zi + '" class="' + zc(z) + '"><button type="button" class="zcell" data-r="' + ri + '" data-z="' + zi + '" aria-pressed="false" aria-label="' + esc(label) + '"><span class="blk ' + (code ? esc(code) : "none") + '" aria-hidden="true"></span></button></td>';
       });
       h += "</tr>";
     });
     grid.innerHTML = h + "</tbody>";
+    var full = !!root.closest(".plate-col.full");
 
     function clearSel() {
       $$("[aria-pressed=true]", grid).forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
@@ -212,27 +218,27 @@
       $$('td[data-z="' + zi + '"]', grid).forEach(function (td) { td.classList.add("hl"); });
       var code = (D.codes[r.slug] || {})[z.name] || "";
       var body = (D.snippets[r.slug] || {})[z.name];
-      panel.innerHTML = '<div class="tag">' + esc(z.name) + "</div><h3>" + esc(r.title) + "</h3>" +
-        '<div class="zcode">' + badge(code) + " " + esc(code ? (codeName[code] || code).split(":")[0] : "No regular duty") + "</div>" +
+      panel.innerHTML = '<div class="zp-head">' + chip(z) + "<h3>" + esc(r.title) + '</h3><p class="zcode">' + swatch(code) + esc(codeLabel(code)) + "</p></div>" +
         '<div class="body">' + (body || '<p class="empty">The handbook has no zone entry for this cell.</p>') + "</div>" +
-        '<p><a class="btn small" href="' + ROOT + r.url + '">Open the ' + esc(r.short) + " handbook</a></p>";
-      if (window.matchMedia("(max-width: 1180px)").matches && root.dataset.scroll !== "0") panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        '<p class="zp-foot"><a class="btn small" href="' + ROOT + r.url + '">Chapter ' + (ri + 1) + ": " + esc(r.short) + " handbook</a></p>";
+      if (window.matchMedia("(max-width: 1280px)").matches && root.dataset.scroll !== "0") panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
-    function showZone(zi) {
+    function showZone(zi, scroll) {
       clearSel();
       var z = D.zones[zi];
       $('button[data-zone="' + zi + '"]', grid).setAttribute("aria-pressed", "true");
       $$('td[data-z="' + zi + '"]', grid).forEach(function (td) { td.classList.add("hl"); });
       var groups = {};
-      D.roles.forEach(function (r) { var c = (D.codes[r.slug] || {})[z.name] || ""; (groups[c] = groups[c] || []).push(r); });
-      var html = '<div class="tag">Zone</div><h3>' + esc(z.name) + '</h3><p class="scope">' + (z.scope || "") + "</p>";
+      D.roles.forEach(function (r, i) { var c = (D.codes[r.slug] || {})[z.name] || ""; (groups[c] = groups[c] || []).push([r, i]); });
+      var html = '<div class="zp-head">' + chip(z) + "<h3>" + esc(z.name) + ' zone</h3></div><p class="scope">' + (z.scope || "") + "</p>";
       D.legend.forEach(function (l) {
         var rs = groups[l.code] || [];
         if (!rs.length || !l.code) return;
-        html += '<p class="zcode">' + badge(l.code) + " " + esc(l.meaning.split(":")[0]) + '</p><ul class="rl">' +
-          rs.map(function (r) { return '<li><a href="' + ROOT + r.url + '">' + esc(r.title) + "</a></li>"; }).join("") + "</ul>";
+        html += '<p class="zcode">' + swatch(l.code) + esc(l.meaning.split(":")[0]) + '</p><ul class="rl">' +
+          rs.map(function (x) { return '<li><a href="' + ROOT + x[0].url + '">' + (x[1] + 1) + ". " + esc(x[0].title) + "</a></li>"; }).join("") + "</ul>";
       });
       panel.innerHTML = html;
+      if (scroll) root.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
     grid.addEventListener("click", function (e) {
       var c = e.target.closest(".zcell");
@@ -251,7 +257,14 @@
       e.preventDefault();
       var n = $('.zcell[data-r="' + nr + '"][data-z="' + nz + '"]', grid); if (n) n.focus();
     });
-    // default selection: first owner cell
+    function fromHash(scroll) {
+      var m = /^#zone-(.+)$/.exec(location.hash || "");
+      if (!m) return false;
+      for (var i = 0; i < D.zones.length; i++) if (D.zones[i].slug === m[1]) { showZone(i, scroll); return true; }
+      return false;
+    }
+    window.addEventListener("hashchange", function () { fromHash(true); });
+    if (fromHash(!full)) return;
     var start = root.getAttribute("data-start");
     var found = false;
     if (start) {
@@ -266,7 +279,7 @@
   /* ---------- role picker */
   var picker = $("[data-role-picker]");
   if (picker) {
-    var q = $("#role-q", picker), chips = $$(".fchip", picker), cards = $$(".card", picker), count = $("#role-count", picker);
+    var q = $("#role-q", picker), chips = $$(".fchip", picker), cards = $$("[data-text]", picker), count = $("#role-count", picker);
     var zone = "";
     function apply() {
       var t = (q.value || "").toLowerCase().trim(), n = 0;
@@ -275,7 +288,7 @@
         var okZ = !zone || (c.getAttribute("data-zones") || "").split("|").indexOf(zone) >= 0;
         c.hidden = !(okT && okZ); if (!c.hidden) n++;
       });
-      if (count) count.textContent = n + " of " + cards.length + " roles";
+      if (count) count.textContent = n + " of " + cards.length + " chapters";
     }
     q.addEventListener("input", apply);
     chips.forEach(function (ch) {
