@@ -1,7 +1,8 @@
-# Security Field Manual
+<p align="center">
+  <img src="docs/header.png" width="100%" alt="Security Field Manual: Handbooks, templates and runbooks for 14 cloud and security roles, mapped to 8 zones. 14 roles; 84 templates; 59 runbooks">
+</p>
 
-Handbooks, cheat sheets, templates and runbooks for 14 cloud and security roles, all mapped to the same 8 security zones.
-Written to be usable at 2 a.m. during an incident, and good enough that a senior engineer keeps it open.
+**Handbooks, cheat sheets, templates and runbooks for 14 cloud and security roles, all mapped to the same 8 security zones.** Written to be usable at 2 a.m. during an incident: 84 templates with worked examples, and 59 runbooks with exact commands, verification and rollback.
 
 **Website:** https://saivignesh-1177.github.io/field-manual/ (works offline once loaded, search with `Ctrl+K`)
 
